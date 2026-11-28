@@ -4,6 +4,11 @@ Timeline delle modifiche. Ogni voce rimanda al documento di dettaglio in
 `docs/decisions/` (perché) o `docs/changes/` (cosa è successo).
 Le voci più recenti sono in cima.
 
+## Riferimenti
+
+- [Avvio locale](docs/reference/avvio-locale.md) — setup dei file segreti,
+  avvio di Ollama, app e PostgreSQL, accesso pgAdmin e arresto senza perdere i dati.
+
 ## Decisioni architetturali (ADR)
 
 - [ADR-0006](docs/decisions/0006-chat-mantiene-visibile-lo-storico.md)

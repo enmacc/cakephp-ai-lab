@@ -15,6 +15,9 @@ recenti sono in cima e rimandano ai relativi documenti.
 | `reference/` | Descrizione dello stato corrente, quando serve | Aggiornabile |
 | `changes/` | Bugfix, indagini e interventi datati, quando serve | Immutabili |
 
+Per preparare l'ambiente locale, avviare Ollama, Compose e pgAdmin, consulta
+[Avvio locale](reference/avvio-locale.md).
+
 ## Regola pratica
 
 1. Per una decisione architetturale, crea un ADR numerato in `decisions/` usando `0000-template.md`.
