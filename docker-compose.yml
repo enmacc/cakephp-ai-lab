@@ -5,13 +5,15 @@ services:
     volumes:
       - .:/app
       - composer_vendor:/app/vendor
+    tmpfs:
+      - /app/.docker
     ports:
       - "8765:8765"
     secrets:
       - source: app-env
         target: /run/secrets/env
       - source: app-local
-        target: /run/secrets/app-local
+        target: /run/secrets/app-local.php
       - source: db-env
         target: /run/secrets/db-env
     depends_on:
@@ -21,7 +23,7 @@ services:
       - "host.docker.internal:host-gateway"
     stdin_open: true
     tty: true
-    command: sh -lc 'set -a && . /run/secrets/env && . /run/secrets/db-env && export DB_NAME="$$POSTGRES_DB" DB_USER="$$POSTGRES_USER" DB_PASSWORD="$$POSTGRES_PASSWORD" && set +a && cp /run/secrets/app-local config/app_local.php && composer install --no-interaction && php -S 0.0.0.0:8765 -t webroot'
+    command: sh -lc 'set -a && . /run/secrets/env && . /run/secrets/db-env && export DB_NAME="$$POSTGRES_DB" DB_USER="$$POSTGRES_USER" DB_PASSWORD="$$POSTGRES_PASSWORD" && set +a && composer install --no-interaction && rm -f config/app_local.php && php -S 0.0.0.0:8765 -t webroot'
     profiles: [web]
 
   db:

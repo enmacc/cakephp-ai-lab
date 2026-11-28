@@ -95,7 +95,11 @@ try {
  * Load an environment local configuration file to provide overrides to your configuration.
  * Notice: For security reasons app_local.php **should not** be included in your git repo.
  */
-if (file_exists(CONFIG . 'app_local.php')) {
+$localAppConfig = env('APP_LOCAL_CONFIG');
+if (is_string($localAppConfig) && file_exists($localAppConfig)) {
+    Configure::config('app_local_secret', new PhpConfig(dirname($localAppConfig) . DS));
+    Configure::load(pathinfo($localAppConfig, PATHINFO_FILENAME), 'app_local_secret');
+} elseif (file_exists(CONFIG . 'app_local.php')) {
     Configure::load('app_local', 'default');
 } elseif (file_exists(ROOT . DS . '.env')) {
     Configure::write('Security.salt', env('SECURITY_SALT', 'cakephp-ai-local-development-only-change-me'));

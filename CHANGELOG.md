@@ -6,6 +6,12 @@ Le voci più recenti sono in cima.
 
 ## Decisioni architetturali (ADR)
 
+- [ADR-0006](docs/decisions/0006-chat-mantiene-visibile-lo-storico.md)
+  (Accettato) — Dopo ogni invio la chat rilegge PostgreSQL e lascia visibili
+  tutti i messaggi della conversazione, non solo l'ultimo scambio.
+- [ADR-0005](docs/decisions/0005-accesso-sorgenti-in-sola-lettura-per-l-agente.md)
+  (Accettato) — L'agente può elencare e leggere in sola lettura `src/`; i
+  segreti `.docker/` restano esclusi e mascherati nel container.
 - [ADR-0004](docs/decisions/0004-indice-ricerca-conversazioni-per-sessione.md)
   (Accettato) — Aggiunto indice globale con ricerca e riapertura delle
   conversazioni persistite nel database, anche da sessioni browser successive.

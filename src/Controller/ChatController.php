@@ -39,14 +39,7 @@ class ChatController extends AppController
             $conversationId = $session->read('Ai.conversation_id');
             if (is_string($conversationId) && $conversationId !== '') {
                 try {
-                    $storedMessages = Ai::manager()->conversationStore()
-                        ->getLatestConversationMessages($conversationId, 100);
-                    foreach ($storedMessages as $storedMessage) {
-                        $messages[] = [
-                            'role' => $storedMessage->role->value,
-                            'content' => (string)$storedMessage->content,
-                        ];
-                    }
+                    $messages = $this->loadConversationMessages($conversationId);
                 } catch (Throwable $exception) {
                     $error = 'Non riesco a rileggere la conversazione salvata: ' . $exception->getMessage();
                 }
@@ -71,12 +64,25 @@ class ChatController extends AppController
                     }
 
                     $response = $assistant->prompt($message, timeout: 300);
-                    $session->write('Ai.conversation_id', $response->conversationId);
-                    $messages = [
-                        ['role' => 'user', 'content' => $message],
-                        ['role' => 'assistant', 'content' => $response->text],
-                    ];
+                    $conversationId = $response->conversationId ?? $assistant->currentConversation();
+                    if (is_string($conversationId) && $conversationId !== '') {
+                        $session->write('Ai.conversation_id', $conversationId);
+                        $messages = $this->loadConversationMessages($conversationId);
+                    } else {
+                        $messages = [
+                            ['role' => 'user', 'content' => $message],
+                            ['role' => 'assistant', 'content' => $response->text],
+                        ];
+                    }
                 } catch (Throwable $exception) {
+                    $conversationId = $session->read('Ai.conversation_id');
+                    if (is_string($conversationId) && $conversationId !== '') {
+                        try {
+                            $messages = $this->loadConversationMessages($conversationId);
+                        } catch (Throwable) {
+                            // Preserve the original provider or storage error for display.
+                        }
+                    }
                     $error = 'Non riesco a contattare Ollama o a salvare la conversazione: ' . $exception->getMessage();
                 }
             }
@@ -85,6 +91,25 @@ class ChatController extends AppController
         $this->set(compact('messages', 'error'));
 
         return null;
+    }
+
+    /**
+     * @return list<array{role: string, content: string}>
+     */
+    private function loadConversationMessages(string $conversationId): array
+    {
+        $messages = [];
+        $storedMessages = Ai::manager()->conversationStore()
+            ->getLatestConversationMessages($conversationId, 100);
+
+        foreach ($storedMessages as $storedMessage) {
+            $messages[] = [
+                'role' => $storedMessage->role->value,
+                'content' => (string)$storedMessage->content,
+            ];
+        }
+
+        return $messages;
     }
 
     private function ownsConversation(string $conversationId): bool

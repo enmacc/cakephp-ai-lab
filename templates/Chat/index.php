@@ -13,6 +13,12 @@ $this->assign('title', 'Chat locale');
     .chat-error { color: #9b1c1c; background: #fff0f0; padding: 1rem; border-radius: 8px; }
     .chat-form textarea { min-height: 12rem; resize: vertical; }
     .chat-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .chat-submit { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-width: 11rem; }
+    .chat-submit:disabled { opacity: .75; cursor: wait; }
+    .chat-spinner { display: none; width: 1.6rem; height: 1.6rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: chat-spin .7s linear infinite; }
+    .chat-submit.is-loading .chat-spinner { display: inline-block; }
+    @keyframes chat-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .chat-spinner { animation-duration: 1.5s; } }
     @media (max-width: 600px) { .chat-user, .chat-assistant { margin-left: 0; margin-right: 0; } }
 </style>
 <section class="chat-shell">
@@ -47,7 +53,21 @@ $this->assign('title', 'Chat locale');
         ]) ?>
         <div class="chat-actions">
             <small>La prima risposta può richiedere un po’ di tempo se Ollama deve caricare il modello.</small>
-            <?= $this->Form->button('Invia', ['class' => 'button button-primary']) ?>
+            <?= $this->Form->button(
+                '<span class="chat-spinner" aria-hidden="true"></span><span class="chat-submit-label">Invia</span>',
+                ['class' => 'button button-primary chat-submit', 'escapeTitle' => false],
+            ) ?>
         </div>
     <?= $this->Form->end() ?>
 </section>
+<script>
+    document.querySelector('.chat-form')?.addEventListener('submit', function () {
+        const button = this.querySelector('.chat-submit');
+        if (!button) return;
+
+        button.disabled = true;
+        button.classList.add('is-loading');
+        button.setAttribute('aria-busy', 'true');
+        button.querySelector('.chat-submit-label').textContent = 'Elaborazione…';
+    });
+</script>
