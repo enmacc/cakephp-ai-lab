@@ -6,6 +6,10 @@ Le voci più recenti sono in cima.
 
 ## Decisioni architetturali (ADR)
 
+- [ADR-0002](docs/decisions/0002-model-conversazioni-gestiti-dal-plugin-ai.md)
+  (Accettato) — Le tabelle conversazioni usano model ed entity forniti da
+  `Crustum/Ai`; Bake resta per le tabelle applicative. Documentati accesso
+  PostgreSQL e avvio di pgAdmin.
 - [ADR-0001](docs/decisions/0001-chat-ai-locale-con-ollama-e-postgresql.md)
   (Accettato) — Chat CakePHP con il plugin AI, Ollama sull'host come provider
   locale, PostgreSQL in Compose per la cronologia persistente e sessione web
