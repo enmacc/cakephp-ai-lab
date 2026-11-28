@@ -6,6 +6,10 @@ Le voci più recenti sono in cima.
 
 ## Decisioni architetturali (ADR)
 
+- [ADR-0004](docs/decisions/0004-indice-ricerca-conversazioni-per-sessione.md)
+  (Accettato) — Aggiunto indice globale con ricerca e riapertura delle
+  conversazioni persistite nel database, anche da sessioni browser successive.
+  L'app resta locale e senza autenticazione.
 - [ADR-0003](docs/decisions/0003-secrets-locali-da-docker-directory.md)
   (Accettato) — Salt, credenziali PostgreSQL e pgAdmin sono separati in file
   locali `.docker/`, esclusi da Git e passati solo ai container interessati.

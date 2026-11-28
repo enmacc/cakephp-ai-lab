@@ -18,7 +18,10 @@ $this->assign('title', 'Chat locale');
 <section class="chat-shell">
     <header class="chat-header">
         <h1>Assistente locale</h1>
-        <a href="<?= $this->Url->build(['controller' => 'Chat', 'action' => 'index', '?' => ['new' => 1]]) ?>">Nuova conversazione</a>
+        <nav class="chat-nav" aria-label="Navigazione chat">
+            <a href="<?= $this->Url->build(['controller' => 'Conversations', 'action' => 'index']) ?>">Conversazioni salvate</a>
+            <a href="<?= $this->Url->build(['controller' => 'Chat', 'action' => 'index', '?' => ['new' => 1]]) ?>">Nuova conversazione</a>
+        </nav>
     </header>
     <p class="chat-subtitle">CakePHP AI → Ollama → qwen3.5:4b. La cronologia è salvata in PostgreSQL.</p>
 
