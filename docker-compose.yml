@@ -7,21 +7,13 @@ services:
       - composer_vendor:/app/vendor
     ports:
       - "8765:8765"
-    environment:
-      DEBUG: "true"
-      SECURITY_SALT: "cakephp-ai-local-development-only-change-me"
-      AI_DEFAULT_PROVIDER: ollama
-      OLLAMA_URL: http://host.docker.internal:11434
-      OLLAMA_API_KEY: ""
-      OLLAMA_TEXT_MODEL: ${LOCAL_AI_MODEL:-qwen3.5:4b}
-      LOCAL_AI_MODEL: ${LOCAL_AI_MODEL:-qwen3.5:4b}
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: ${POSTGRES_DB:-cakephp_ai}
-      DB_USER: ${POSTGRES_USER:-cakephp_ai}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-cakephp_ai_dev}
-      AI_CONVERSATIONS_CONNECTION: default
-      AI_CONVERSATION_STORE: 'Crustum\Ai\Storage\DatabaseConversationStore'
+    secrets:
+      - source: app-env
+        target: /run/secrets/env
+      - source: app-local
+        target: /run/secrets/app-local
+      - source: db-env
+        target: /run/secrets/db-env
     depends_on:
       db:
         condition: service_healthy
@@ -29,22 +21,23 @@ services:
       - "host.docker.internal:host-gateway"
     stdin_open: true
     tty: true
-    command: sh -lc 'composer install --no-interaction && php -S 0.0.0.0:8765 -t webroot'
+    command: sh -lc 'set -a && . /run/secrets/env && . /run/secrets/db-env && export DB_NAME="$$POSTGRES_DB" DB_USER="$$POSTGRES_USER" DB_PASSWORD="$$POSTGRES_PASSWORD" && set +a && cp /run/secrets/app-local config/app_local.php && composer install --no-interaction && php -S 0.0.0.0:8765 -t webroot'
     profiles: [web]
 
   db:
     image: postgres:16
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-cakephp_ai}
-      POSTGRES_USER: ${POSTGRES_USER:-cakephp_ai}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cakephp_ai_dev}
-      TZ: Europe/Rome
+    secrets:
+      - source: db-env
+        target: /run/secrets/env
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "set -a; . /run/secrets/env; set +a; exec /usr/local/bin/docker-entrypoint.sh postgres"
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", ". /run/secrets/env; pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -52,9 +45,13 @@ services:
   pgadmin:
     image: dpage/pgadmin4:latest
     profiles: [tools]
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-pgadmin_dev}
+    user: root
+    secrets:
+      - source: pgadmin-env
+        target: /run/secrets/env
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "set -a; . /run/secrets/env; set +a; exec /entrypoint.sh"
     ports:
       - "8991:80"
     volumes:
@@ -62,6 +59,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+secrets:
+  app-env:
+    file: .docker/env
+  app-local:
+    file: .docker/app_local.php
+  db-env:
+    file: .docker/db.env
+  pgadmin-env:
+    file: .docker/pgadmin.env
 
 volumes:
   composer_vendor:

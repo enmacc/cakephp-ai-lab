@@ -6,6 +6,9 @@ Le voci più recenti sono in cima.
 
 ## Decisioni architetturali (ADR)
 
+- [ADR-0003](docs/decisions/0003-secrets-locali-da-docker-directory.md)
+  (Accettato) — Salt, credenziali PostgreSQL e pgAdmin sono separati in file
+  locali `.docker/`, esclusi da Git e passati solo ai container interessati.
 - [ADR-0002](docs/decisions/0002-model-conversazioni-gestiti-dal-plugin-ai.md)
   (Accettato) — Le tabelle conversazioni usano model ed entity forniti da
   `Crustum/Ai`; Bake resta per le tabelle applicative. Documentati accesso

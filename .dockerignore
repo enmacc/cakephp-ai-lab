@@ -1,5 +1,6 @@
 vendor/
 .git/
+.docker/
 tmp/cache/*
 tmp/logs/*
 config/app_local.php

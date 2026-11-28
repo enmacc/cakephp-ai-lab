@@ -15,6 +15,11 @@
 .env.*
 !.env.example
 !config/.env.example
+/.docker/*
+!/.docker/env.example
+!/.docker/db.env.example
+!/.docker/pgadmin.env.example
+!/.docker/app_local.example.php
 
 # PHPUnit and generated logs
 /.phpunit.cache/
