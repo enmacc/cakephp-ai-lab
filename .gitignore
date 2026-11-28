@@ -1,0 +1,13 @@
+# CakePHP
+/vendor/
+/.phpunit.cache/
+/config/app_local.php
+/logs/*
+/tmp/*
+!/tmp/.gitkeep
+/webroot/files/*
+
+# Local secrets/settings
+.env
+.env.*
+!.env.example
