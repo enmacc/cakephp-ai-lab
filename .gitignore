@@ -1,13 +1,44 @@
-# CakePHP
+# Composer: keep composer.lock tracked for reproducible installs
 /vendor/
-/.phpunit.cache/
+
+# CakePHP local configuration, logs, temporary files and uploaded files
 /config/app_local.php
+/config/.env
 /logs/*
+!/logs/.gitkeep
 /tmp/*
 !/tmp/.gitkeep
 /webroot/files/*
 
-# Local secrets/settings
+# Local environment files and secrets
 .env
 .env.*
 !.env.example
+!config/.env.example
+
+# PHPUnit and generated logs
+/.phpunit.cache/
+/.phpunit.result.cache
+*.log
+
+# Operating system files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+ehthumbs.db
+Thumbs.db
+.directory
+
+# Editors and IDEs
+*~
+*.swp
+*.swo
+*.sublime-*
+.idea/
+.vscode/
+.settings/
+nbproject/
+.sass-cache/

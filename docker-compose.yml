@@ -21,6 +21,7 @@ services:
       DB_USER: ${POSTGRES_USER:-cakephp_ai}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-cakephp_ai_dev}
       AI_CONVERSATIONS_CONNECTION: default
+      AI_CONVERSATION_STORE: 'Crustum\Ai\Storage\DatabaseConversationStore'
     depends_on:
       db:
         condition: service_healthy
